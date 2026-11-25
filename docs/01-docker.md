@@ -571,3 +571,37 @@ A new major version can't read the old version's data files without an upgrade s
 
 **What does `depends_on: condition: service_healthy` not guarantee?**
 It only controls startup order. If the database restarts later, the backend's requests fail until it's back; the backend's `/health` checks the DB, so Docker marks it unhealthy meanwhile. Kubernetes has no `depends_on` at all, so apps should retry connections on their own.
+
+---
+
+## Redo drill
+
+Do this on a scratch branch (`git switch -c drill-docker`), and don't open this doc until you're done.
+
+**1. Rebuild from blank (target: under 45 minutes)**
+Delete `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, both `.dockerignore` files and `docker-compose.yml`, then write them again from memory:
+- [ ] Backend: slim Python base, copy `requirements.txt` before the code, non-root user, `HEALTHCHECK`
+- [ ] Frontend: multi-stage (Node build → nginx serve), `npm ci`
+- [ ] nginx: serve the React files, forward `/api/` to `backend:8000`
+- [ ] Compose: `db` (Postgres 16, named volume, `pg_isready` healthcheck) → `backend` → `frontend`, each waiting on `service_healthy`; only `8080` published
+- [ ] Password from `.env`, only `.env.example` committed
+- [ ] Verify: `docker compose up -d --build`, `docker compose ps` shows all healthy, the app loads on `localhost:8080`, pytest passes
+- [ ] `git diff main` and note what you missed.
+
+**2. Break it on purpose — predict first, then run and check**
+
+| Break | Predict what happens | What actually happens |
+|---|---|---|
+| Copy the whole code before `pip install` — edit one `.py` file and rebuild | | |
+| Remove the space before `\` in the `HEALTHCHECK` line | | |
+| Remove `USER` from the backend Dockerfile — run `docker exec <backend> whoami` | | |
+| Publish the backend's port `8000` too — what can users now bypass? | | |
+| Change the nginx upstream to `http://localhost:8000` | | |
+| Remove `condition: service_healthy` from the backend's `depends_on` | | |
+| `docker compose down` then `up` — data still there? Then `down -v` and `up` | | |
+| Change the DB image to `postgres:17-alpine` with the old volume still present | | |
+
+**3. Explain out loud (2 minutes, no notes)**
+Walk through what happens from `docker compose up` to a booking saved in Postgres: which container starts first, how they find each other, which port the user hits, and where the data lives. Then answer three Q&A questions above at random.
+
+Clean up: `docker compose down -v`, then `git switch main && git branch -D drill-docker`.

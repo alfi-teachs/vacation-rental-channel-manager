@@ -35,3 +35,21 @@ desktop.ini
 # Logs
 *.log
 *.db
+
+# Terraform (state can contain secrets and account IDs; never commit it)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
