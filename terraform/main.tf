@@ -1,6 +1,7 @@
 resource "aws_s3_bucket" "uploads" {
   bucket = "vrcm-uploads-2026"
 }
+
 resource "aws_s3_bucket_public_access_block" "uploads" {
   bucket                  = aws_s3_bucket.uploads.id
   block_public_acls       = true
