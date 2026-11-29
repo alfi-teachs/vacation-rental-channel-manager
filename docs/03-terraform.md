@@ -1,4 +1,4 @@
-c# Part 3 — Infrastructure as Code with Terraform (AWS, `plan` only)
+# Part 3 — Infrastructure as Code with Terraform (AWS, `plan` only)
 
 Step-by-step log of describing the project's AWS infrastructure in Terraform. Everything here is run with `terraform plan` only — **nothing is applied**, so nothing is created in AWS and nothing costs money.
 
